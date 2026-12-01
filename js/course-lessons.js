@@ -1,4 +1,4 @@
-import { modules } from './course-data.js';
+import { modules } from './course-content.js';
 import { firstUnread } from './course-navigation.js';
 import {
   course, progress, saveProgress, peekXp, addXp, signal,

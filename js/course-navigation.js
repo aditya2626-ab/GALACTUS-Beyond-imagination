@@ -1,4 +1,4 @@
-import { modules } from './course-data.js';
+import { modules } from './course-content.js';
 import {
   course, progress, peekXp, pad, two, lessonKey, readTime,
   doneCount, TOTAL_LESSONS, TOTAL_XP, accentOf,

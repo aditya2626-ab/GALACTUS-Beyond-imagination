@@ -1,4 +1,4 @@
-import { modules } from './course-data.js';
+import { modules } from './course-content.js';
 import {
   course, progress, saveProgress, addXp, signal, pad, two, lessonKey,
 } from './course-state.js';

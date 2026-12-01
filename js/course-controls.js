@@ -1,4 +1,4 @@
-import { modules } from './course-data.js';
+import { modules } from './course-content.js';
 import { course } from './course-state.js';
 import { markLesson } from './course-lessons.js';
 import { answerQuick } from './course-quizzes.js';

@@ -6,6 +6,10 @@ A compact astronomy learning site made with plain HTML, CSS, JavaScript modules,
 
 From this folder, run `python -m http.server 8000`, then open `http://localhost:8000`.
 
+## Firebase setup
+
+Enable Email/Password sign-in and create a Cloud Firestore database in the `clg-skill` Firebase project. Deploy the included rules with `firebase deploy --only firestore:rules --project clg-skill`. The first signed-in account seeds the `courseContent/main` document; subsequent visitors read it. User progress, field-check scores, arcade XP, and best scores are stored in `users/{uid}`.
+
 ## Project structure
 
 - `index.html` — overview, four-scale cosmic atlas, selectable worlds and missions, timeline, and field notes.

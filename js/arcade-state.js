@@ -1,6 +1,8 @@
 // Arcade progress storage and score notifications.
 import { el } from './games/game-data.js';
 import { RANKS, levelFromXp } from './arcade-ui.js';
+import { userReady } from './firebase.js';
+import { readUserData, writeUserData } from './user-store.js';
 
 const KEY = 'galactus-arcade-v1';
 
@@ -14,11 +16,16 @@ function load() {
   return { xp: 0, best: {} };
 }
 
-export const store = load();
+const user = await userReady;
+if (!user) window.location.replace('login.html');
+let cloudData = null;
+try { cloudData = await readUserData(); } catch (error) { console.error('Could not load arcade scores:', error); }
+export const store = cloudData?.arcade || load();
 
 export function save() {
   try { localStorage.setItem(KEY, JSON.stringify(store)); }
   catch { /* play still works when storage is unavailable */ }
+  writeUserData({ arcade: store }).catch((error) => console.error('Could not save activity scores:', error));
 }
 
 export function createSignal() {

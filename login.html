@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090e"><title>Sign in — GALACTUS</title>
+  <link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/login.css">
+  <script type="module" src="js/login.js"></script>
+</head>
+<body class="login-page">
+  <header class="topbar"><a class="wordmark" href="index.html"><img src="assets/galactus-mark.webp" alt="" width="30" height="30"><span>GALACTUS</span><small>ASTRONOMY FIELD GUIDE</small></a><nav><a href="index.html">Field guide</a></nav></header>
+  <main class="login-shell">
+    <section class="login-card">
+      <p class="eyebrow">YOUR FIELD LOG</p><h1>Keep your place<br><em>among the stars.</em></h1>
+      <p class="login-copy">Sign in to save course progress, activity scores, and course content with your account.</p>
+      <form id="login-form">
+        <label>Email address<input id="email" name="email" type="email" autocomplete="email" required></label>
+        <label>Password<input id="password" name="password" type="password" autocomplete="current-password" minlength="6" required></label>
+        <p id="login-error" role="alert" hidden></p>
+        <button class="button primary" id="submit-login" type="submit">Sign in <span>↗</span></button>
+      </form>
+      <button class="text-button signup-toggle" id="signup-toggle" type="button">New here? Create an account</button>
+      <button class="text-button logout-button" id="logout-button" type="button" hidden>Sign out</button>
+    </section>
+  </main>
+</body>
+</html>

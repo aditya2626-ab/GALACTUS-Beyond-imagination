@@ -1,4 +1,5 @@
 import { tasks } from './data.js';
+import { progress, saveProgress } from './course-state.js';
 
 const box = document.querySelector('#activity');
 let taskIndex = 0, score = 0, locked = false, selected = [];
@@ -78,6 +79,10 @@ function multiCredit(picked, correct) {
   return Math.max(0, (hits - misses) / correct.length);
 }
 function showResults() {
+  if (score > progress.fieldCheckBest) {
+    progress.fieldCheckBest = score;
+    saveProgress();
+  }
   box.innerHTML = `<div class="activity-meta"><span>FIELD CHECK COMPLETE</span><span>${score.toFixed(1)} / ${tasks.length}</span></div>
     <h3>${score >= tasks.length ? 'A clear signal. You have the core ideas.' : 'A good first pass. Revisit any module and try again.'}</h3>
     <p class="activity-feedback">You earned ${score.toFixed(1)} of ${tasks.length} points. Partly correct answers still count, and every explanation points back to the course.</p>

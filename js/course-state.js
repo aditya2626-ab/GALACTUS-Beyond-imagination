@@ -1,9 +1,15 @@
-import { modules } from './course-data.js';
+import { modules } from './course-content.js';
+import { readUserData, writeUserData } from './user-store.js';
 
 const COURSE_KEY = 'galactus-course-v1';
 const ARCADE_KEY = 'galactus-arcade-v1';
 
-function loadProgress() {
+async function loadProgress() {
+  try {
+    const saved = await readUserData();
+    if (saved?.arcade) localStorage.setItem(ARCADE_KEY, JSON.stringify(saved.arcade));
+    if (saved?.course) return saved.course;
+  } catch (error) { console.error('Could not load course progress:', error); }
   try {
     const saved = JSON.parse(localStorage.getItem(COURSE_KEY));
     if (saved && saved.lessons) {
@@ -11,14 +17,19 @@ function loadProgress() {
         lessons: saved.lessons,
         quizXp: saved.quizXp || {},
         quickXp: saved.quickXp || {},
+        fieldCheckBest: saved.fieldCheckBest || 0,
       };
     }
   } catch { /* first visit */ }
   return { lessons: {}, quizXp: {}, quickXp: {} };
 }
 
-export const progress = loadProgress();
-export const saveProgress = () => localStorage.setItem(COURSE_KEY, JSON.stringify(progress));
+export const progress = await loadProgress();
+progress.fieldCheckBest ||= 0;
+export const saveProgress = () => {
+  localStorage.setItem(COURSE_KEY, JSON.stringify(progress));
+  writeUserData({ course: progress }).catch((error) => console.error('Could not save course progress:', error));
+};
 
 export function peekXp() {
   try {
@@ -33,6 +44,7 @@ export function addXp(amount) {
   if (!store || typeof store.xp !== 'number' || !store.best) store = { xp: 0, best: {} };
   store.xp += Math.round(amount);
   localStorage.setItem(ARCADE_KEY, JSON.stringify(store));
+  writeUserData({ arcade: store }).catch((error) => console.error('Could not save activity scores:', error));
   return store.xp;
 }
 

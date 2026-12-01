@@ -77,7 +77,7 @@ async function initializeAccount(user) {
   await writeUserData({ arcade });
   const contentRef = doc(db, 'courseContent', 'main');
   if (!(await getDoc(contentRef)).exists()) {
-    await setDoc(contentRef, { modules, updatedAt: new Date().toISOString() });
+    await setDoc(contentRef, { contentJson: JSON.stringify(modules), updatedAt: new Date().toISOString() });
   }
 }
 

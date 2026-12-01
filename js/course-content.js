@@ -8,10 +8,12 @@ const contentRef = doc(db, 'courseContent', 'main');
 let modules = bundledModules;
 try {
   const snapshot = await getDoc(contentRef);
-  if (snapshot.exists() && Array.isArray(snapshot.data().modules)) {
-    modules = snapshot.data().modules;
+  const storedContent = snapshot.exists() ? snapshot.data().contentJson : '';
+  if (typeof storedContent === 'string' && storedContent) {
+    const parsed = JSON.parse(storedContent);
+    if (Array.isArray(parsed)) modules = parsed;
   } else if (user) {
-    await setDoc(contentRef, { modules: bundledModules, updatedAt: new Date().toISOString() });
+    await setDoc(contentRef, { contentJson: JSON.stringify(bundledModules), updatedAt: new Date().toISOString() });
   }
 } catch (error) {
   console.error('Could not load Firestore course content:', error);

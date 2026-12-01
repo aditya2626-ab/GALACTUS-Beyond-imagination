@@ -1,7 +1,7 @@
 .login-page { min-height: 100vh; background: radial-gradient(ellipse at 50% 35%, #17202a 0, #08090e 58%); }
 .login-page .topbar { position: relative; z-index: 3; }
-.login-shell { position: fixed; inset: 0; z-index: 2; display: grid; place-items: center; padding: 24px 22px; pointer-events: none; }
-.login-card { width: min(100%, 500px); max-height: calc(100vh - 40px); overflow: auto; padding: clamp(28px, 6vw, 58px); border: 1px solid var(--line, #34343b); border-radius: 24px; background: rgba(17, 18, 25, .96); box-shadow: 0 28px 100px #0008; pointer-events: auto; }
+.login-shell { position: relative; z-index: 2; min-height: calc(100svh - var(--header-height)); display: grid; place-items: center; padding: clamp(22px, 5vh, 54px) 22px; }
+.login-card { width: min(100%, 500px); padding: clamp(26px, 5vw, 52px); border: 1px solid var(--line, #34343b); border-radius: 24px; background: rgba(17, 18, 25, .94); box-shadow: 0 28px 100px #0008; }
 .login-card h1 { margin: 10px 0 14px; font-size: clamp(2.4rem, 7vw, 4.5rem); line-height: .98; }
 .login-card h1 em { color: var(--accent, #e8b863); font-family: Georgia, serif; font-weight: 400; }
 .login-copy { color: #b8b8c2; line-height: 1.7; margin-bottom: 30px; }

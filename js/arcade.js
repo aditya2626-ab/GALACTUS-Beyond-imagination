@@ -9,6 +9,8 @@ import { mountDistance } from './games/distance.js';
 import { mountTimeline } from './games/timeline.js';
 import { renderRankCard, renderGrid, updateStageBest } from './arcade-ui.js';
 import { awardXp, createSignal, save, store, updateBest } from './arcade-state.js';
+import './save-cta.js';
+import './leaderboard.js';
 
 const listeners = new Set();
 function emit() {

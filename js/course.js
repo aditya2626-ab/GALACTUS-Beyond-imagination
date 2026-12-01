@@ -4,6 +4,7 @@ import { showLesson } from './course-lessons.js';
 import { openQuiz } from './course-quizzes.js';
 import { initNavigation, updateNav } from './course-navigation.js';
 import { installCourseControls } from './course-controls.js';
+import './save-cta.js';
 
 course.showLesson = showLesson;
 course.openQuiz = openQuiz;

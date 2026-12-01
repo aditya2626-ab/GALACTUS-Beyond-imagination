@@ -14,4 +14,10 @@ export async function writeUserData(data) {
   await setDoc(doc(db, 'users', user.uid), {
     ...data, updatedAt: new Date().toISOString(),
   }, { merge: true });
+  if (data.arcade) await setDoc(doc(db, 'leaderboard', user.uid), {
+    name: `Sky explorer ${user.uid.slice(0, 4).toUpperCase()}`,
+    xp: data.arcade.xp || 0,
+    level: Math.min(Math.floor((-1 + Math.sqrt(1 + (8 * (data.arcade.xp || 0)) / 150)) / 2) + 1, 7),
+    updatedAt: new Date().toISOString(),
+  });
 }

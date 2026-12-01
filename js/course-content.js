@@ -3,7 +3,6 @@ import { db, userReady } from './firebase.js';
 import { modules as bundledModules } from './course-data.js';
 
 const user = await userReady;
-if (!user) window.location.replace('login.html');
 
 const contentRef = doc(db, 'courseContent', 'main');
 let modules = bundledModules;

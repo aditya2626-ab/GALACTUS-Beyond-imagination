@@ -2,11 +2,14 @@ import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndP
 import { doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { auth, db } from './firebase.js';
 import { modules } from './course-data.js';
+import { writeUserData } from './user-store.js';
 
 const form = document.querySelector('#login-form');
 const error = document.querySelector('#login-error');
 const submit = document.querySelector('#submit-login');
 const toggle = document.querySelector('#signup-toggle');
+const returnPage = new URLSearchParams(location.search).get('return');
+const nextPage = ['course.html', 'games.html'].includes(returnPage) ? returnPage : 'course.html';
 let creating = false;
 
 toggle.addEventListener('click', () => {
@@ -17,7 +20,7 @@ toggle.addEventListener('click', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (auth.currentUser) return window.location.assign('course.html');
+  if (auth.currentUser) return window.location.assign(nextPage);
   error.hidden = true;
   submit.disabled = true;
   try {
@@ -27,7 +30,7 @@ form.addEventListener('submit', async (event) => {
       ? await createUserWithEmailAndPassword(auth, email, password)
       : await signInWithEmailAndPassword(auth, email, password);
     await initializeAccount(credential.user);
-    window.location.assign('course.html');
+    window.location.assign(nextPage);
   } catch (reason) {
     error.textContent = reason.message || 'Could not sign in. Please try again.';
     error.hidden = false;
@@ -36,13 +39,39 @@ form.addEventListener('submit', async (event) => {
 
 async function initializeAccount(user) {
   const ref = doc(db, 'users', user.uid);
-  if (!(await getDoc(ref)).exists()) {
-    await setDoc(ref, { email: user.email, course: { lessons: {}, quizXp: {}, quickXp: {} }, arcade: { xp: 0, best: {} } });
-  }
+  const snapshot = await getDoc(ref);
+  const existing = snapshot.exists() ? snapshot.data() : {};
+  const guestCourse = readLocal('galactus-course-v1');
+  const guestArcade = readLocal('galactus-arcade-v1');
+  const course = mergeCourse(existing.course, guestCourse);
+  const arcade = mergeArcade(existing.arcade, guestArcade);
+  await setDoc(ref, { email: user.email, course, arcade }, { merge: true });
+  localStorage.setItem('galactus-course-v1', JSON.stringify(course));
+  localStorage.setItem('galactus-arcade-v1', JSON.stringify(arcade));
+  await writeUserData({ arcade });
   const contentRef = doc(db, 'courseContent', 'main');
   if (!(await getDoc(contentRef)).exists()) {
     await setDoc(contentRef, { modules, updatedAt: new Date().toISOString() });
   }
+}
+
+function readLocal(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; } catch { return {}; }
+}
+
+function mergeCourse(remote = {}, local = {}) {
+  return {
+    lessons: { ...local.lessons, ...remote.lessons },
+    quizXp: { ...local.quizXp, ...remote.quizXp },
+    quickXp: { ...local.quickXp, ...remote.quickXp },
+    fieldCheckBest: Math.max(local.fieldCheckBest || 0, remote.fieldCheckBest || 0),
+  };
+}
+
+function mergeArcade(remote = {}, local = {}) {
+  const best = { ...local.best };
+  Object.entries(remote.best || {}).forEach(([id, score]) => { best[id] = Math.max(best[id] || 0, score); });
+  return { xp: Math.max(remote.xp || 0, local.xp || 0), best };
 }
 
 onAuthStateChanged(auth, (user) => {
@@ -50,7 +79,7 @@ onAuthStateChanged(auth, (user) => {
   logout.hidden = !user;
   if (user) {
     submit.textContent = 'Continue to your course ↗';
-    submit.onclick = (event) => { event.preventDefault(); window.location.assign('course.html'); };
+    submit.onclick = (event) => { event.preventDefault(); window.location.assign(nextPage); };
   }
 });
 document.querySelector('#logout-button').addEventListener('click', () => signOut(auth));

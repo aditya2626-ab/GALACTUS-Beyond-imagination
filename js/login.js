@@ -1,4 +1,4 @@
-import { createUserWithEmailAndPassword, onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
+import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
 import { doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
 import { auth, db } from './firebase.js';
 import { modules } from './course-data.js';
@@ -8,6 +8,7 @@ const form = document.querySelector('#login-form');
 const error = document.querySelector('#login-error');
 const submit = document.querySelector('#submit-login');
 const toggle = document.querySelector('#signup-toggle');
+const reset = document.querySelector('#reset-password');
 const returnPage = new URLSearchParams(location.search).get('return');
 const nextPage = ['course.html', 'games.html'].includes(returnPage) ? returnPage : 'course.html';
 let creating = false;
@@ -37,6 +38,20 @@ form.addEventListener('submit', async (event) => {
   } finally { submit.disabled = false; }
 });
 
+reset.addEventListener('click', async () => {
+  const email = form.email.value.trim();
+  error.hidden = false;
+  if (!email) {
+    error.textContent = 'Enter your email address above, then choose Forgot password again.';
+    form.email.focus();
+    return;
+  }
+  try {
+    await sendPasswordResetEmail(auth, email);
+    error.textContent = 'If an account uses this email, Firebase will send a password reset link.';
+  } catch (reason) { error.textContent = authErrorMessage(reason); }
+});
+
 async function initializeAccount(user) {
   const ref = doc(db, 'users', user.uid);
   const snapshot = await getDoc(ref);
@@ -56,6 +71,9 @@ async function initializeAccount(user) {
 }
 
 function authErrorMessage(error) {
+  if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
+    return 'Email or password was not accepted. Check both fields; if this is your first visit, choose “Create an account”. If you already registered, use “Forgot password?”.';
+  }
   if (error.code === 'auth/configuration-not-found') {
     return 'Firebase Authentication is not set up for this project yet. In Firebase Console, open Authentication, click Get started, enable Email/Password under Sign-in method, and save.';
   }

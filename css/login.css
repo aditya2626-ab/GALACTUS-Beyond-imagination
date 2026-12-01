@@ -10,5 +10,6 @@
 .login-card input { width: 100%; border: 1px solid #41414b; border-radius: 9px; background: #0b0c12; color: white; padding: 14px; font: inherit; }
 .login-card input:focus { outline: 2px solid #e8b863; outline-offset: 2px; }
 .login-card form .button { justify-content: center; margin-top: 8px; }
+.reset-password { display: block; margin: -8px auto 0; }
 .signup-toggle, .logout-button { display: block; margin: 24px auto 0; }
 #login-error { color: #ff9d91; margin: 0; overflow-wrap: anywhere; }

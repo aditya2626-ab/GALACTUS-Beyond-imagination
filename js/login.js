@@ -21,7 +21,7 @@ toggle.addEventListener('click', () => {
 
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (auth.currentUser) return window.location.assign(nextPage);
+  if (auth.currentUser) return continueToApp(auth.currentUser);
   error.hidden = true;
   submit.disabled = true;
   try {
@@ -30,13 +30,24 @@ form.addEventListener('submit', async (event) => {
     const credential = creating
       ? await createUserWithEmailAndPassword(auth, email, password)
       : await signInWithEmailAndPassword(auth, email, password);
-    await initializeAccount(credential.user);
-    window.location.assign(nextPage);
+    await continueToApp(credential.user);
   } catch (reason) {
     error.textContent = authErrorMessage(reason);
     error.hidden = false;
   } finally { submit.disabled = false; }
 });
+
+async function continueToApp(user) {
+  error.hidden = true;
+  submit.disabled = true;
+  try {
+    await initializeAccount(user);
+    window.location.assign(nextPage);
+  } catch (reason) {
+    error.textContent = authErrorMessage(reason);
+    error.hidden = false;
+  } finally { submit.disabled = false; }
+}
 
 reset.addEventListener('click', async () => {
   const email = form.email.value.trim();
@@ -71,6 +82,9 @@ async function initializeAccount(user) {
 }
 
 function authErrorMessage(error) {
+  if (error.code === 'permission-denied' || error.code === 'firestore/permission-denied') {
+    return 'Your Firebase account may already be created, but Firestore blocked its setup. Deploy firestore.rules to project clg-skill with: firebase deploy --only firestore:rules --project clg-skill. Then choose Continue to retry; you do not need to create another account.';
+  }
   if (error.code === 'auth/invalid-credential' || error.code === 'auth/wrong-password') {
     return 'Email or password was not accepted. Check both fields; if this is your first visit, choose “Create an account”. If you already registered, use “Forgot password?”.';
   }
@@ -109,8 +123,8 @@ onAuthStateChanged(auth, (user) => {
   const logout = document.querySelector('#logout-button');
   logout.hidden = !user;
   if (user) {
-    submit.textContent = 'Continue to your course ↗';
-    submit.onclick = (event) => { event.preventDefault(); window.location.assign(nextPage); };
+    submit.textContent = 'Continue and save online ↗';
+    submit.onclick = (event) => { event.preventDefault(); continueToApp(user); };
   }
 });
 document.querySelector('#logout-button').addEventListener('click', () => signOut(auth));

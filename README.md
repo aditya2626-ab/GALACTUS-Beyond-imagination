@@ -8,7 +8,7 @@ From this folder, run `python -m http.server 8000`, then open `http://localhost:
 
 ## Firebase setup
 
-Enable Email/Password sign-in and create a Cloud Firestore database in the `clg-skill` Firebase project. Deploy the included rules with `firebase deploy --only firestore:rules --project clg-skill`. The first signed-in account seeds the `courseContent/main` document; subsequent visitors read it. User progress, field-check scores, arcade XP, and best scores are stored in `users/{uid}`. The public `leaderboard/{uid}` collection stores anonymous explorer IDs and XP totals for the arcade rankings.
+In Firebase Console, open Authentication and click **Get started**, enable Email/Password under **Sign-in method**, then save. Add the deployed site hostname under **Settings → Authorized domains**. Create a Cloud Firestore database in the `clg-skill` project and deploy the included rules with `firebase deploy --only firestore:rules --project clg-skill`. The first signed-in account seeds the `courseContent/main` document; subsequent visitors read it. User progress, field-check scores, arcade XP, and best scores are stored in `users/{uid}`. The public `leaderboard/{uid}` collection stores anonymous explorer IDs and XP totals for the arcade rankings.
 
 ## Project structure
 

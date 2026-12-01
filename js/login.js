@@ -32,7 +32,7 @@ form.addEventListener('submit', async (event) => {
     await initializeAccount(credential.user);
     window.location.assign(nextPage);
   } catch (reason) {
-    error.textContent = reason.message || 'Could not sign in. Please try again.';
+    error.textContent = authErrorMessage(reason);
     error.hidden = false;
   } finally { submit.disabled = false; }
 });
@@ -53,6 +53,19 @@ async function initializeAccount(user) {
   if (!(await getDoc(contentRef)).exists()) {
     await setDoc(contentRef, { modules, updatedAt: new Date().toISOString() });
   }
+}
+
+function authErrorMessage(error) {
+  if (error.code === 'auth/configuration-not-found') {
+    return 'Firebase Authentication is not set up for this project yet. In Firebase Console, open Authentication, click Get started, enable Email/Password under Sign-in method, and save.';
+  }
+  if (error.code === 'auth/operation-not-allowed') {
+    return 'Email/Password sign-in is disabled. Enable it in Firebase Console → Authentication → Sign-in method.';
+  }
+  if (error.code === 'auth/unauthorized-domain') {
+    return 'This website domain is not authorized for Firebase sign-in. Add its hostname in Firebase Console → Authentication → Settings → Authorized domains.';
+  }
+  return error.message || 'Could not sign in. Please try again.';
 }
 
 function readLocal(key) {

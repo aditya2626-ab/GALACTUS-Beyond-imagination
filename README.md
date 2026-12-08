@@ -1,4 +1,4 @@
-# GALACTUS — Astronomy Field Guide
+# GALACTUS — Astronomy Field Guide(A NEW BEGNING IS ABOUT TO BEGIN)
 
 A compact astronomy learning site made with plain HTML, CSS, JavaScript modules, and local image assets. It uses no framework or build step.
 

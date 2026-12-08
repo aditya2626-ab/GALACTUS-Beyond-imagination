@@ -1,5 +1,4 @@
 import test from 'node:test';
-import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 
 const pages = ['index.html', 'course.html', 'games.html', 'login.html'];
